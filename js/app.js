@@ -57,7 +57,7 @@ function init() {
                      entriesLen = entries.length,
                      entryTemplate = Handlebars.compile($('.tpl-entry').html());
 
-                 title.html(feedName);   // Set the header text
+                 title.text(feedName);   // Set the header text
                  container.empty();      // Empty out all previous entries
 
                  /* Loop through the entries we just loaded via the Google
@@ -66,7 +66,19 @@ function init() {
                   * the resulting HTML to the list of entries on the page.
                   */
                  entries.forEach(function(entry) {
-                     container.append(entryTemplate(entry));
+                     var link;
+                     try {
+                         link = new URL(entry.link);
+                     } catch (error) {
+                         return;
+                     }
+                     if (link.protocol === 'https:' || link.protocol === 'http:') {
+                         container.append(entryTemplate({
+                             link: link.href,
+                             title: entry.title,
+                             contentSnippet: entry.contentSnippet
+                         }));
+                     }
                  });
 
                  if (cb) {
@@ -83,10 +95,8 @@ function init() {
      });
  }
 
-/* Google API: Loads the Feed Reader API and defines what function
- * to call when the Feed Reader API is done loading.
- */
-google.setOnLoadCallback(init);
+// Load the initial feed once the document is ready.
+$(init);
 
 /* All of this functionality is heavily reliant upon the DOM, so we
  * place our code in the $() function to ensure it doesn't execute
